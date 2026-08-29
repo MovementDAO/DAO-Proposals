@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movement Companion DApp | The Movement DAO</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Ethers.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Navigation Bar -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="14" stroke="#4F46E5" stroke-width="3"/>
+            <path d="M11 16L15 20L21 12" stroke="#6366F1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Movement Companion</span>
+          <span class="brand-badge">DAO Portal</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="nav-links">
+        <button class="nav-btn active" data-tab="browse-tab">Browse Spheres</button>
+        <button class="nav-btn" data-tab="create-tab">Create Sphere</button>
+        <button class="nav-btn" data-tab="governance-tab">DAO Governance</button>
+        <button class="nav-btn" data-tab="tipping-tab">Tipping Hub</button>
+      </nav>
+
+      <!-- Wallet Controls -->
+      <div class="wallet-section">
+        <div id="network-badge" class="network-badge not-connected">Disconnected</div>
+        <div id="mvt-balance-badge" class="mvt-balance-badge hidden">0.00 MVT</div>
+        <button id="connect-wallet-btn" class="btn btn-primary">Connect Wallet</button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Alerts / Notification Banner -->
+      <div id="toast-container" class="toast-container"></div>
+
+      <!-- TAB 1: BROWSE SPHERES -->
+      <section id="browse-tab" class="tab-content active">
+        <div class="section-header">
+          <div>
+            <h2>Explore Spheres</h2>
+            <p class="subtitle">Discover decentralized sub-communities, join initiatives, or fund high-impact proposals.</p>
+          </div>
+          <div class="filter-controls">
+            <input type="text" id="search-input" placeholder="Search by name, description, or tag..." class="input-field search-input" />
+            <select id="category-filter" class="select-field">
+              <option value="ALL">All Categories</option>
+              <option value="AI & Innovation">AI & Innovation</option>
+              <option value="Governance">Governance</option>
+              <option value="Public Goods">Public Goods</option>
+              <option value="Creative Arts">Creative Arts</option>
+              <option value="DeFi">DeFi & Finance</option>
+            </select>
+            <button id="refresh-spheres-btn" class="btn btn-secondary">Refresh</button>
+          </div>
+        </div>
+
+        <!-- Spheres Grid -->
+        <div id="spheres-grid" class="spheres-grid">
+          <div class="loading-spinner">Loading Spheres from Master Contract...</div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SPHERE DETAIL VIEW (Modal / Dynamic Section) -->
+      <section id="sphere-detail-tab" class="tab-content">
+        <button id="back-to-browse-btn" class="btn btn-link">&larr; Back to Spheres</button>
+        
+        <div id="sphere-detail-container" class="sphere-detail-container">
+          <!-- Populated by JavaScript -->
+        </div>
+      </section>
+
+      <!-- TAB 3: CREATE SPHERE -->
+      <section id="create-tab" class="tab-content">
+        <div class="form-container">
+          <h2>Launch a New Sphere</h2>
+          <p class="subtitle">Deploy a sovereign Sphere smart contract and register it automatically on the Master Contract directory.</p>
+
+          <form id="create-sphere-form" class="card-form">
+            <div class="form-group">
+              <label for="sphere-name">Sphere Name *</label>
+              <input type="text" id="sphere-name" required placeholder="e.g. AI Agents & Machine Learning" class="input-field" />
+            </div>
+
+            <div class="form-group">
+              <label for="sphere-category">Category *</label>
+              <select id="sphere-category" required class="select-field">
+                <option value="AI & Innovation">AI & Innovation</option>
+                <option value="Governance">Governance</option>
+                <option value="Public Goods">Public Goods</option>
+                <option value="Creative Arts">Creative Arts</option>
+                <option value="DeFi">DeFi & Finance</option>
+                <option value="Community">Community & Social</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="sphere-tags">Tags (comma separated)</label>
+              <input type="text" id="sphere-tags" placeholder="e.g. #ai, #governance, #agents" class="input-field" />
+            </div>
+
+            <div class="form-group">
+              <label for="sphere-desc">Description *</label>
+              <textarea id="sphere-desc" rows="4" required placeholder="Describe the mission, goals, and funding initiatives of this sphere..." class="textarea-field"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="submit-create-sphere" class="btn btn-primary btn-large">
+                Deploy & Register Sphere
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 4: MASTER DAO GOVERNANCE -->
+      <section id="governance-tab" class="tab-content">
+        <div class="section-header">
+          <div>
+            <h2>Movement DAO Governance</h2>
+            <p class="subtitle">DAO-wide voting proposals outside individual spheres. Voting power weighted by MVT token balance.</p>
+          </div>
+          <button id="open-master-proposal-modal-btn" class="btn btn-primary">+ New Master Proposal</button>
+        </div>
+
+        <!-- Master Proposals List -->
+        <div id="master-proposals-container" class="proposals-list">
+          <div class="loading-spinner">Loading DAO proposals...</div>
+        </div>
+      </section>
+
+      <!-- TAB 5: TIPPING & CONTRIBUTION HUB -->
+      <section id="tipping-tab" class="tab-content">
+        <div class="form-container">
+          <h2>Contributor Recognition & Tipping</h2>
+          <p class="subtitle">Reward valuable contributors for their pull requests, discussions, or code with instant on-chain MVT tips.</p>
+
+          <form id="direct-tip-form" class="card-form">
+            <div class="form-group">
+              <label for="tip-sphere-select">Select Sphere Context *</label>
+              <select id="tip-sphere-select" required class="select-field">
+                <option value="">Select a Sphere...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="tip-recipient">Recipient Address *</label>
+              <input type="text" id="tip-recipient" required placeholder="0x..." class="input-field font-mono" />
+            </div>
+
+            <div class="form-group">
+              <label for="tip-amount">MVT Amount *</label>
+              <input type="number" step="0.01" min="0.01" id="tip-amount" required placeholder="25.0" class="input-field" />
+            </div>
+
+            <div class="form-group">
+              <label for="tip-reason">Recognition Reason / Contribution Details *</label>
+              <input type="text" id="tip-reason" required placeholder="e.g. Excellent PR review & smart contract audit" class="input-field" />
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="submit-direct-tip-btn" class="btn btn-success btn-large">
+                Send MVT Tip
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>&copy; 2026 The Movement DAO. Movement Companion DApp &bull; Open Governance Standard.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
