@@ -1,8 +1,8 @@
-# The Movement Proposal Standard
+# The seen Proposal Standard
 
 Proposal list: https://github.com/MovementDAO/DAO-Proposals/issues
 
-All proposals should adhere to The Movement's standard proposal structure:
+All proposals should adhere to The seen's standard proposal structure:
 
 **Name**: The name of your proposed idea/feature/plan.
 
